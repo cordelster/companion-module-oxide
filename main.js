@@ -1,6 +1,7 @@
 import { InstanceBase, runEntrypoint, InstanceStatus, combineRgb } from '@companion-module/base'
 
 const DECK_POLL_MS = 500   // deck status + VTR state refresh rate
+const USER_AGENT = 'companion-module-oxide/0.0.9'
 const VTR_POLL_RATIO = 4   // poll VTR serial every Nth deck poll (~2s)
 
 class OxideInstance extends InstanceBase {
@@ -57,10 +58,10 @@ class OxideInstance extends InstanceBase {
   }
 
   async _post(path, body) {
-    const opts = { method: 'POST' }
+    const opts = { method: 'POST', headers: { 'User-Agent': USER_AGENT } }  // named in OXIDE's log
     if (body !== undefined) {
-      opts.headers = { 'Content-Type': 'application/json' }
-      opts.body    = JSON.stringify(body)
+      opts.headers['Content-Type'] = 'application/json'
+      opts.body = JSON.stringify(body)
     }
     return fetch(`${this._base()}${path}`, opts)
   }
@@ -329,6 +330,36 @@ class OxideInstance extends InstanceBase {
           const state = this._vtrField(options.name, 'state')
           return state === 'STOPPED' || state === 'TAPE_END'
         },
+      },
+
+      vtr_rewinding: {
+        type: 'boolean',
+        name: 'VTR: Rewinding',
+        defaultStyle: { bgcolor: combineRgb(0, 120, 200), color: combineRgb(255, 255, 255) },
+        options: [
+          { type: 'textinput', id: 'name', label: 'VTR name', default: '' },
+        ],
+        callback: ({ options }) => this._vtrField(options.name, 'state') === 'REWIND',
+      },
+
+      vtr_fast_forward: {
+        type: 'boolean',
+        name: 'VTR: Fast Forward',
+        defaultStyle: { bgcolor: combineRgb(0, 120, 200), color: combineRgb(255, 255, 255) },
+        options: [
+          { type: 'textinput', id: 'name', label: 'VTR name', default: '' },
+        ],
+        callback: ({ options }) => this._vtrField(options.name, 'state') === 'FF',
+      },
+
+      vtr_ejecting: {
+        type: 'boolean',
+        name: 'VTR: Ejecting',
+        defaultStyle: { bgcolor: combineRgb(220, 120, 0), color: combineRgb(255, 255, 255) },
+        options: [
+          { type: 'textinput', id: 'name', label: 'VTR name', default: '' },
+        ],
+        callback: ({ options }) => this._vtrField(options.name, 'state') === 'EJECTING',
       },
 
       vtr_tape_present: {

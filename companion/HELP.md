@@ -38,6 +38,9 @@ Controls the [OXIDE](https://github.com/cordelster/oxide) tape digitization work
 | Deck: Remote Enabled | Remote control is enabled on deck |
 | VTR: Playing | Named VTR transport state is PLAY |
 | VTR: Stopped | Named VTR is STOPPED or at TAPE_END |
+| VTR: Rewinding | Named VTR transport state is REWIND |
+| VTR: Fast Forward | Named VTR transport state is FF |
+| VTR: Ejecting | Named VTR transport state is EJECTING |
 | VTR: Tape Present | Cassette is loaded in named VTR |
 | VTR: At Tape End | Named VTR has reached end of tape |
 | VTR: Hardware Error | Named VTR reported an ERROR state |
@@ -53,4 +56,4 @@ Variables are created dynamically based on the connected decks. Each deck gets f
 
 VTR state variables use the name configured in OXIDE:
 
-- `$(oxide:vtr_deck1_state)` — PLAY / STOPPED / TAPE_END / ERROR / UNKNOWN
+- `$(oxide:vtr_deck1_state)` — PLAY / STOPPED / REWIND / FF / EJECTING / RECORD / TAPE_END / NO_TAPE / ERROR / UNKNOWN
